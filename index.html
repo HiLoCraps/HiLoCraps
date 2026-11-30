@@ -2315,6 +2315,8 @@ const PRESETS=[
     w:{what:'The Hot Shooter press with one change: the shooter’s first place-bet hit goes in your rack. Adding the 5 and 9 and pressing start with the next hit.',works:'You only go up with money the shooter has already paid you, so short rolls cost less and the bankroll lasts longer than the straight press version.',fails:'On a monster roll you start building one hit later, so the biggest rolls pay a little less. It still carries the bonus bet’s high edge.'}}
 ];
 let MINE=store.get('pr-strats',[]);if(!Array.isArray(MINE))MINE=[];
+// the old per-browser Hot Shooter copies are presets now: clear them out once
+if(MINE.some(m=>m&&(m.id==='m-hot-rick'||m.id==='m-hot-collect'))){MINE=MINE.filter(m=>m.id!=='m-hot-rick'&&m.id!=='m-hot-collect');store.set('pr-strats',MINE)}
 let curS=JSON.parse(JSON.stringify(PRESETS[0])),simCache={};
 let HIDDEN=store.get('pr-hidden',[]);if(!Array.isArray(HIDDEN))HIDDEN=[];
 const allStrats=()=>[...PRESETS.filter(p=>!HIDDEN.includes(p.id)),...MINE];
