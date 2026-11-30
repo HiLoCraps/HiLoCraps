@@ -1061,6 +1061,45 @@ body.on-table .brand h1{font-size:clamp(1.6rem,3vw,2.1rem)}
 .cheat td.num{text-align:right}
 .note{font-size:12.5px;color:var(--muted);margin:0;text-wrap:pretty}
 footer{font-size:12.5px;color:var(--muted);max-width:70ch}
+/* strategy write-ups, bankroll calculator, share links */
+.s-about{display:grid;gap:8px}
+.s-about>div{background:var(--bg);border-radius:10px;padding:10px 12px;border-left:4px solid var(--line)}
+.s-about>div.ok{border-left-color:var(--win)}.s-about>div.bad{border-left-color:var(--lose)}
+.s-about b{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.s-about p{margin:2px 0 0;font-size:14px;line-height:1.5;text-wrap:pretty}
+.bk-q{margin:-4px 0 0;font-family:var(--f-display);font-size:20px;font-weight:700}
+.bk-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+@media (max-width:640px){.bk-bar{grid-template-columns:1fr 1fr}.bk-bar .sim-go{grid-column:1/-1}}
+.bk-bar label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+.bk-bar select{font:500 14px/1.2 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 8px;min-width:0}
+#bk-out{display:flex;flex-direction:column;gap:12px}
+.bk-rec{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:16px;align-items:center;background:var(--win-bg);border-radius:12px;padding:12px 16px}
+.bk-rec .k{grid-column:1;color:var(--win);font-weight:700}
+.bk-rec b{grid-column:1;font-family:var(--f-mono);font-size:34px;line-height:1.05;color:var(--win)}
+.bk-rec p{grid-column:2;grid-row:1/3;margin:0;font-size:14px;text-wrap:pretty}
+.bk-rec.warn{background:var(--lose-bg)}.bk-rec.warn .k,.bk-rec.warn b{color:var(--lose)}
+@media (max-width:520px){.bk-rec{grid-template-columns:1fr}.bk-rec p{grid-column:1;grid-row:auto;margin-top:6px}}
+.bk-scroll{overflow-x:auto}
+.bk-tbl td{white-space:nowrap}
+.bk-tbl tr.pick td{background:var(--win-bg)}
+.bk-tbl small{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 6px;margin-left:4px}
+.bk-tbl small.rec{color:var(--win);border-color:var(--win)}
+.bk-meter{display:inline-block;width:56px;height:8px;border-radius:4px;margin-right:8px;vertical-align:1px;background:linear-gradient(90deg,var(--win) var(--p),var(--line) var(--p))}
+.bk-use{align-self:flex-start;border-style:solid}
+.b-share{border-style:solid}
+.share-out{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.share-out input{font:500 13px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0}
+.share-out .note{grid-column:1/-1}
+.share-in{position:relative;background:var(--win-bg);color:var(--ink);border:1px solid var(--win);border-radius:12px;padding:12px 40px 12px 14px;font-size:14px}
+.share-x{position:absolute;top:8px;right:8px;border:0;background:none;color:var(--muted);font-size:16px;padding:4px 8px}
+.lstrats{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.lstrat{background:var(--bg);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.lstrat h4{margin:0;font-size:18px}
+.lstrat p{margin:0;font-size:14.5px;text-wrap:pretty}
+.lstrat .lstrat-sum{font-size:12.5px;color:var(--muted)}
+.lstrat p.ok b{color:var(--win)}.lstrat p.bad b{color:var(--lose)}
+.lstrat .ghost-btn{align-self:flex-start;margin-top:auto;border-style:solid}
+
 </style>
 
 <div class="wrap">
@@ -1202,6 +1241,7 @@ footer{font-size:12.5px;color:var(--muted);max-width:70ch}
   <!-- ===== STRATEGIES ===== -->
   <section id="view-strats" role="tabpanel" aria-labelledby="tab-strats" class="strat-view" hidden>
     <div class="strat-left">
+      <div class="share-in" id="share-in" hidden role="status"></div>
       <div class="panel">
         <h2>Strategies</h2>
         <div class="strat-list" id="strat-list"></div>
@@ -1234,7 +1274,7 @@ footer{font-size:12.5px;color:var(--muted);max-width:70ch}
           </div>
           <div class="b-grid">
             <label class="chk"><input id="b-skip" type="checkbox"> Skip the point number</label>
-            <label>When a place bet hits<select id="b-press"><option value="none">Collect the win</option><option value="unit">Press one unit (up to 5x)</option><option value="half">Collect one hit, press the next</option><option value="fullonce">Full press once, then collect</option></select></label>
+            <label>When a place bet hits<select id="b-press"><option value="none">Collect the win</option><option value="unit">Press one unit (up to 5x)</option><option value="half">Collect one hit, press the next</option><option value="fullonce">Full press once, then collect</option><option value="regress">Cut every bet in half after the first hit</option></select></label>
             <label>When the 6 or 8 hits, add the 5 and 9 for<span class="dol"><input id="b-add59" type="number" min="0" step="5" inputmode="numeric" placeholder="0"></span></label>
             <label class="chk"><input id="b-wait" type="checkbox"> Collect the shooter’s first hit before pressing or adding</label>
           </div>
@@ -1249,8 +1289,10 @@ footer{font-size:12.5px;color:var(--muted);max-width:70ch}
         </fieldset>
         <div class="b-actions">
           <button type="button" class="ghost-btn" id="b-save">Save as my strategy</button>
+          <button type="button" class="ghost-btn b-share" id="b-share">Share link</button>
           <button type="button" class="ghost-btn danger" id="b-del" hidden>Delete</button>
         </div>
+        <div class="share-out" id="share-out" hidden><input id="share-url" readonly aria-label="Share link"><button type="button" class="ghost-btn" id="share-copy">Copy</button><p class="note" id="share-msg" role="status"></p></div>
       </form>
     </div>
     <div class="strat-right">
@@ -1264,6 +1306,17 @@ footer{font-size:12.5px;color:var(--muted);max-width:70ch}
         <div class="vs-row"><button class="ghost-btn rp-open" type="button">Replay my rolls</button><span class="note">See how every strategy would have done on the exact dice you rolled.</span></div>
         <div class="vs-row"><button class="ghost-btn vs-btn" id="s-vs" type="button">Add to the table</button><span class="note">Up to 4 strategies can sit with you at once. Each bets its system on the same dice and keeps score.</span></div>
         <p class="note" id="s-desc"></p>
+        <div class="s-about" id="s-about" hidden></div>
+      </div>
+      <div class="panel bk" id="bk">
+        <h2>Bankroll calculator</h2>
+        <p class="bk-q">How much should I bring for this strategy?</p>
+        <div class="bk-bar">
+          <label>How long you'll play<select id="bk-hours"><option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option></select></label>
+          <label>Table pace<select id="bk-pace"><option value="60">Crowded (60 rolls/hr)</option><option value="100" selected>Typical (100 rolls/hr)</option><option value="140">Quiet (140 rolls/hr)</option></select></label>
+          <button class="roll-btn sim-go" id="bk-go" type="button">Find my bankroll</button>
+        </div>
+        <div id="bk-out" aria-live="polite"><p class="note">Tests the strategy above at a range of bankrolls over thousands of simulated sessions, and finds the smallest one that lasts the whole time.</p></div>
       </div>
       <div class="panel" id="s-results" aria-live="polite">
         <h2>Results</h2>
@@ -1294,7 +1347,7 @@ footer{font-size:12.5px;color:var(--muted);max-width:70ch}
         <p class="learn-lede">One person rolls two dice. Everyone bets on what those dice will do. Here's everything you need to walk up to a real table with confidence, from your first bet to the slang.</p>
       </div>
       <nav class="learn-toc" aria-label="On this page">
-        <a href="#learn-round">How a round works</a><a href="#learn-first">Your first bets</a><a href="#learn-oddspay">Odds payouts by number</a><a href="#learn-layout">Every bet on the table</a><a href="#learn-edge">Best and worst bets</a><a href="#learn-odds">How often each number rolls</a><a href="#learn-etiquette">Table etiquette</a><a href="#learn-slang">Craps slang</a>
+        <a href="#learn-round">How a round works</a><a href="#learn-first">Your first bets</a><a href="#learn-oddspay">Odds payouts by number</a><a href="#learn-layout">Every bet on the table</a><a href="#learn-edge">Best and worst bets</a><a href="#learn-strats">Popular strategies</a><a href="#learn-odds">How often each number rolls</a><a href="#learn-etiquette">Table etiquette</a><a href="#learn-slang">Craps slang</a>
       </nav>
     </div>
 
@@ -1358,6 +1411,12 @@ footer{font-size:12.5px;color:var(--muted);max-width:70ch}
       <h3>Best and worst bets</h3>
       <p class="muted-p">The house edge is how much of every dollar you bet the casino keeps over time. Lower is better. Green is good, red is expensive.</p>
       <div class="edge-chart" id="learn-edge-chart"></div>
+    </article>
+
+    <article class="learn-block" id="learn-strats">
+      <h3>Popular strategies, explained</h3>
+      <p class="muted-p">Every strategy below loses to the house over time; what changes is how fast, and what the ride feels like. Open any of them in the simulator to see thousands of sessions, or find out how much bankroll it needs.</p>
+      <div class="lstrats" id="learn-strat-list"></div>
     </article>
 
     <article class="learn-block" id="learn-odds">
@@ -2228,24 +2287,39 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTable);
 fitTable();
 /* ---------------- STRATEGIES ---------------- */
 const PRESETS=[
-  {id:'p-pass-max',name:'Pass Line + max odds',desc:'The classic low-edge play: $10 on the line, full 3-4-5x odds, nothing else.',line:'pass',lineAmt:10,odds:'max',comes:0,comeAmt:10,place:{},skipPoint:true,press:'none',field:0,fieldPt:true,hard:0},
-  {id:'p-molly',name:'3-Point Molly',desc:'Pass Line plus two come bets, all with max odds (3-4-5x), so you always have three numbers working.',line:'pass',lineAmt:10,odds:'max',comes:2,comeAmt:10,place:{},skipPoint:true,press:'none',field:0,fieldPt:true,hard:0},
-  {id:'p-68',name:'Place 6 & 8',desc:'No line bet. Place the 6 and 8 for $12 each once a point is set and collect every hit.',line:'none',lineAmt:10,odds:'0',comes:0,comeAmt:10,place:{6:12,8:12},skipPoint:false,press:'none',field:0,fieldPt:true,hard:0},
-  {id:'p-inside-press',name:'$22 Inside, pressing',desc:'Place the 5, 6, 8 and 9 and press each one a unit every time it hits.',line:'none',lineAmt:10,odds:'0',comes:0,comeAmt:10,place:{5:5,6:6,8:6,9:5},skipPoint:false,press:'unit',field:0,fieldPt:true,hard:0},
-  {id:'p-iron',name:'Iron Cross',desc:'Pass Line, place the 5, 6 and 8, and bet the Field every roll so every number but 7 wins.',line:'pass',lineAmt:10,odds:'0',comes:0,comeAmt:10,place:{5:10,6:12,8:12},skipPoint:false,press:'none',field:10,fieldPt:true,hard:0},
-  {id:'p-dark',name:"Don't Pass + lay odds",desc:"Bet with the house: $10 Don't Pass and lay full 6x odds against the point.",line:'dp',lineAmt:10,odds:'max',comes:0,comeAmt:10,place:{},skipPoint:true,press:'none',field:0,fieldPt:true,hard:0},
-  {id:'p-hard',name:'Pass + all the hardways',desc:'A $10 Pass Line with $1 on every hardway once the point is set.',line:'pass',lineAmt:10,odds:'1',comes:0,comeAmt:10,place:{},skipPoint:true,press:'none',field:0,fieldPt:true,hard:1}
+  {id:'p-pass-max',name:'Pass Line + max odds',desc:'The classic low-edge play: $10 on the line, full 3-4-5x odds, nothing else.',line:'pass',lineAmt:10,odds:'max',comes:0,comeAmt:10,place:{},skipPoint:true,press:'none',field:0,fieldPt:true,hard:0,
+    w:{what:'$10 on the Pass Line, then the most odds the table allows behind it once a point is set: 3x on the 4 and 10, 4x on the 5 and 9, 5x on the 6 and 8.',works:'It has the lowest house edge of any common pass-side strategy, about 0.37% of everything you bet, because the odds bet pays true odds with no house edge at all.',fails:'Odds money is big money. A point of 6 puts $60 on the table, and a seven-out takes all of it. Short shooters can drain you fast, and with only one number working there are long stretches with no wins.'}},
+  {id:'p-molly',name:'3-Point Molly',desc:'Pass Line plus two come bets, all with max odds (3-4-5x), so you always have three numbers working.',line:'pass',lineAmt:10,odds:'max',comes:2,comeAmt:10,place:{},skipPoint:true,press:'none',field:0,fieldPt:true,hard:0,
+    w:{what:'A Pass Line bet plus up to two Come bets, each with max odds, so three numbers are working at once. When a come bet wins, you make another one.',works:'It keeps the same low edge as Pass + odds (about 0.37%) while giving you three ways to win. On a long roll every come bet that repeats pays line and odds, so a hot shooter pays well.',fails:'With three numbers up and full odds you can have well over $100 on the table, and a single seven-out takes it all at once. The come bets can also lose to a 2, 3 or 12 on their first roll.'}},
+  {id:'p-68',name:'Place 6 & 8',desc:'No line bet. Place the 6 and 8 for $12 each once a point is set and collect every hit.',line:'none',lineAmt:10,odds:'0',comes:0,comeAmt:10,place:{6:12,8:12},skipPoint:false,press:'none',field:0,fieldPt:true,hard:0,
+    w:{what:'No line bet. Once a point is set, place the 6 and 8 for $12 each and take every win ($14 per hit).',works:'The 6 and 8 are the most common point numbers, 5 ways each to roll them against 6 ways for a 7, and placing them costs only a 1.52% edge. It’s simple and easy to bankroll.',fails:'Each seven-out costs $24, and one hit only pays $14, so you need about two hits per shooter just to stay even. A run of short rolls adds up quickly.'}},
+  {id:'p-inside-press',name:'$22 Inside, pressing',desc:'Place the 5, 6, 8 and 9 and press each one a unit every time it hits.',line:'none',lineAmt:10,odds:'0',comes:0,comeAmt:10,place:{5:5,6:6,8:6,9:5},skipPoint:false,press:'unit',field:0,fieldPt:true,hard:0,
+    w:{what:'Place the 5, 6, 8 and 9 ($5, $6, $6, $5) and press each number one unit every time it hits, up to five units.',works:'Eighteen ways to win against six ways to lose on every roll. Pressing grows your bets with the casino’s money, so a long roll turns $22 into much bigger bets.',fails:'The 5 and 9 carry a 4% edge, so the mix is about 2.6%. Pressing keeps your winnings on the felt, so a seven right after a few presses can leave you with almost nothing from a good roll.'}},
+  {id:'p-inside-regress',name:'Inside Regression',desc:'Start with $44 inside (5, 6, 8, 9). After the first hit, cut every bet in half to $22 inside and collect from there.',line:'none',lineAmt:10,odds:'0',comes:0,comeAmt:10,place:{5:10,6:12,8:12,9:10},skipPoint:false,press:'regress',field:0,fieldPt:true,hard:0,
+    w:{what:'Place $44 across the inside numbers ($10 on the 5 and 9, $12 on the 6 and 8). When any of them hits, take the win and cut every bet to half ($22 inside), then collect every hit after that.',works:'The first hit is likely (18 ways against 6), pays $14 and pulls $22 back off the table, so a seven after that costs you only $8 on the shooter. Every hit after the regression is profit.',fails:'If the seven comes before the first hit, you lose $44, double the normal $22 inside. And on a monster roll you’re riding it with smaller bets than a pressing strategy.'}},
+  {id:'p-across',name:'$32 Across + Pass',desc:'$10 Pass Line with 1x odds, then place every other box number ($32 across) and collect.',line:'pass',lineAmt:10,odds:'1',comes:0,comeAmt:10,place:{4:5,5:5,6:6,8:6,9:5,10:5},skipPoint:true,press:'none',field:0,fieldPt:true,hard:0,
+    w:{what:'A $10 Pass Line with $10 odds, then a place bet on every other box number ($5 on the 4, 5, 9 and 10, $6 on the 6 and 8). Every hit is collected.',works:'Every box number pays you something, so once the point is set only the 7 hurts. It feels great at a choppy table where numbers keep rolling.',fails:'The 4 and 10 place bets carry a 6.67% edge, the worst of the place bets. A seven-out takes about $45 at once, and the small wins (around $7 a hit) take a while to cover that.'}},
+  {id:'p-68-presscollect',name:'Press & collect 6 and 8',desc:'Place the 6 and 8 for $12, then alternate: collect one hit, press the next.',line:'none',lineAmt:10,odds:'0',comes:0,comeAmt:10,place:{6:12,8:12},skipPoint:false,press:'half',field:0,fieldPt:true,hard:0,
+    w:{what:'Place the 6 and 8 for $12 each. On each number, collect the first hit, press one unit on the second, collect the third, and so on, up to five units.',works:'You bank money on every other hit while still growing your bets on a hot roll, a middle ground between collecting everything and pressing everything. It keeps the 1.52% edge of the 6 and 8.',fails:'Bets only grow every second hit, so it takes a longer roll to get big. Like any place strategy, a quick seven-out costs the full $24.'}},
+  {id:'p-iron',name:'Iron Cross',desc:'Pass Line, place the 5, 6 and 8, and bet the Field every roll so every number but 7 wins.',line:'pass',lineAmt:10,odds:'0',comes:0,comeAmt:10,place:{5:10,6:12,8:12},skipPoint:false,press:'none',field:10,fieldPt:true,hard:0,
+    w:{what:'Once a point is set: place the 5, 6 and 8 and bet the Field every roll. The Field covers 2, 3, 4, 9, 10, 11 and 12, so every number except 7 pays something.',works:'You win on 30 of every 36 rolls, which feels fantastic. Lots of small, frequent wins make for a fun, busy session.',fails:'The 7 is the most common number, about 1 roll in 6, and it takes everything (about $44 plus your line bet). The Field carries a 5.56% edge here, so this loses money faster than its win rate suggests.'}},
+  {id:'p-dark',name:"Don't Pass + lay odds",desc:"Bet with the house: $10 Don't Pass and lay full 6x odds against the point.",line:'dp',lineAmt:10,odds:'max',comes:0,comeAmt:10,place:{},skipPoint:true,press:'none',field:0,fieldPt:true,hard:0,
+    w:{what:'Bet the Don’t Pass, betting that the shooter sevens out before making the point, and lay 6x odds against the point.',works:'It has the lowest edge on this page, about 0.27% of everything bet with 6x odds laid. Once a point is set, the 7 is more likely than any point, so you win most decisions.',fails:'You lay big to win small: $60 laid on a 4 wins only $30. When a point does hit, it costs a lot. A hot shooter is your worst enemy, and you’re rooting against the whole table.'}},
+  {id:'p-hard',name:'Pass + all the hardways',desc:'A $10 Pass Line with $1 on every hardway once the point is set.',line:'pass',lineAmt:10,odds:'1',comes:0,comeAmt:10,place:{},skipPoint:true,press:'none',field:0,fieldPt:true,hard:1,
+    w:{what:'A $10 Pass Line with 1x odds, plus $1 on each hardway (hard 4, 6, 8 and 10) once a point is set.',works:'Cheap thrills: a hard 6 or 8 pays 9 to 1 and a hard 4 or 10 pays 7 to 1, so a $4 side bet can pay $9 at a time. It keeps the main bet low-edge.',fails:'Hardways carry 9.09% (6 and 8) and 11.1% (4 and 10) edges, among the worst on the table. They lose to any 7 and to the easy way, so they come down often.'}},
+  {id:'p-field',name:'Field only',desc:'$10 on the Field every roll, nothing else.',line:'none',lineAmt:10,odds:'0',comes:0,comeAmt:10,place:{},skipPoint:false,press:'none',field:10,fieldPt:false,hard:0,
+    w:{what:'$10 on the Field every single roll. It wins on 2, 3, 4, 9, 10, 11 and 12 (double on 2 and 12) and loses on 5, 6, 7 and 8.',works:'Every roll is decided, so it’s fast and simple, and it wins 16 of every 36 rolls, plus the doubles on 2 and 12.',fails:'It carries a 5.56% edge, and because it bets every roll it puts more money in action per hour than anything else here. It’s one of the quickest ways to lose a bankroll.'}},
+  {id:'p-hot',name:'Hot Shooter press',desc:'$10 Pass, $10 odds, $12 on the 6 and 8 and a 2-1-2 bonus. The first 6 or 8 hit adds the 5 and 9; every number gets one full press, then collect.',line:'pass',lineAmt:10,odds:'1',comes:0,comeAmt:10,place:{6:12,8:12},skipPoint:true,press:'fullonce',field:0,fieldPt:true,hard:0,ats:'2-1-2',add59:10,waitHits:0,
+    w:{what:'$10 Pass with $10 odds, $12 on the 6 and 8 (skipping the point), and a 2-1-2 Small-All-Tall bonus after every 7. The first 6 or 8 hit adds the 5 and 9 for $10 each, and each number gets one full press before you collect.',works:'It’s built to ride a long roll: your bets double with the shooter’s money, and the bonus pays 34 to 1 (All Small, All Tall) or 175 to 1 (Make ’Em All) when a shooter covers the board.',fails:'The bonus carries about a 7.8% edge and loses on every 7. A quick seven-out costs about $50, so it needs a real bankroll. Run the bankroll calculator before you take it to a casino.'}},
+  {id:'p-hot-collect',name:'Hot Shooter: collect first',desc:'Same as Hot Shooter press, but the shooter’s first hit is collected before anything is added or pressed.',line:'pass',lineAmt:10,odds:'1',comes:0,comeAmt:10,place:{6:12,8:12},skipPoint:true,press:'fullonce',field:0,fieldPt:true,hard:0,ats:'2-1-2',add59:10,waitHits:1,
+    w:{what:'The Hot Shooter press with one change: the shooter’s first place-bet hit goes in your rack. Adding the 5 and 9 and pressing start with the next hit.',works:'You only go up with money the shooter has already paid you, so short rolls cost less and the bankroll lasts longer than the straight press version.',fails:'On a monster roll you start building one hit later, so the biggest rolls pay a little less. It still carries the bonus bet’s high edge.'}}
 ];
 let MINE=store.get('pr-strats',[]);if(!Array.isArray(MINE))MINE=[];
-// Rick's hot-shooter strategy, as he plays it and with the "collect the first hit" change (added once; edit or delete them like any of yours)
-if(!store.get('pr-hot-added',false)){
-  MINE.push({id:'m-hot-rick',name:'Hot Shooter (as I play it)',desc:'$10 Pass, $10 odds, $12 on the 6 and 8 (skipping the point) and a 2-1-2 bonus after every 7. The first 6 or 8 hit adds the 5 and 9 for $10 each; every inside number gets one full press, then collect.',line:'pass',lineAmt:10,odds:'1',comes:0,comeAmt:10,place:{6:12,8:12},skipPoint:true,press:'fullonce',field:0,fieldPt:true,hard:0,ats:'2-1-2',add59:10,waitHits:0});
-  MINE.push({id:'m-hot-collect',name:'Hot Shooter: collect first hit',desc:'Same as Hot Shooter, but the shooter’s first hit is collected. The next 6 or 8 adds the 5 and 9, and presses start after that, so you only go up with money the shooter has already paid you.',line:'pass',lineAmt:10,odds:'1',comes:0,comeAmt:10,place:{6:12,8:12},skipPoint:true,press:'fullonce',field:0,fieldPt:true,hard:0,ats:'2-1-2',add59:10,waitHits:1});
-  store.set('pr-strats',MINE);store.set('pr-hot-added',true)}
 let curS=JSON.parse(JSON.stringify(PRESETS[0])),simCache={};
 let HIDDEN=store.get('pr-hidden',[]);if(!Array.isArray(HIDDEN))HIDDEN=[];
 const allStrats=()=>[...PRESETS.filter(p=>!HIDDEN.includes(p.id)),...MINE];
 let delArmed=null;
+const cleanName=(v,max)=>String(v||'').replace(/[<>&"`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,max||40);
 const NEW_ST=()=>({id:'new',name:'My strategy',desc:'',line:'pass',lineAmt:10,odds:'2',comes:0,comeAmt:10,place:{},skipPoint:true,press:'none',field:0,fieldPt:true,hard:0,ats:'',add59:0,waitHits:0});
 function deleteStrategy(id){
   const st=allStrats().find(x=>x.id===id);if(!st)return;
@@ -2258,7 +2332,7 @@ const describe=st=>{const p=[];
   if(+st.comes)p.push(`${st.comes} come bet${st.comes>1?'s':''}`);
   const pl=Object.entries(st.place||{}).filter(([,v])=>v>0);if(pl.length)p.push(`place ${pl.map(([n,v])=>`${n} $${v}`).join(', ')}`);
   if(st.add59>0)p.push(`add 5 & 9 $${st.add59} on a 6/8 hit`);
-  if(st.press==='fullonce')p.push('full press once');if(st.waitHits)p.push('collect first hit');
+  if(st.press==='fullonce')p.push('full press once');if(st.press==='regress')p.push('regress to half after a hit');if(st.press==='unit')p.push('press a unit each hit');if(st.press==='half')p.push('collect one, press one');if(st.waitHits)p.push('collect first hit');
   if(st.field>0)p.push(`$${st.field} field`);if(st.hard>0)p.push(`$${st.hard} hardways`);if(st.ats)p.push(`${st.ats} bonus`);
   return p.join(' · ')||'No bets yet'};
 
@@ -2267,6 +2341,9 @@ function renderList(){
   $('#strat-list').innerHTML=(list.length?list.map(st=>`<div class="strat-row"><button class="strat-item" data-sid="${st.id}" aria-pressed="${st.id===curS.id}"><span><span class="nm">${st.name}</span><br><span class="sm">${describe(st)}</span></span><span class="tg">${st.id.startsWith('p-')?'Preset':'Mine'}</span></button><button class="strat-del${delArmed===st.id?' armed':''}" data-del="${st.id}" aria-label="Delete ${st.name}" title="Delete">${delArmed===st.id?'Delete?':'×'}</button></div>`).join(''):'<p class="note" style="margin:0">No strategies yet. Make a new one below.</p>')
     +(HIDDEN.length?`<button class="strat-restore" id="strat-restore" type="button">Restore ${HIDDEN.length} deleted preset${HIDDEN.length>1?'s':''}</button>`:'');
 }
+function stratSig(o){const pl=[4,5,6,8,9,10].map(n=>+((o.place||{})[n]||0));return JSON.stringify([o.line,+o.lineAmt,String(o.odds),+o.comes||0,+o.comeAmt,pl,!!o.skipPoint,o.press||'none',+o.field||0,!!o.fieldPt,+o.hard||0,o.ats||'',+o.add59||0,o.waitHits?1:0])}
+function renderAbout(st){const el=$('#s-about');if(!st.w){el.hidden=true;el.innerHTML='';return}
+  el.hidden=false;el.innerHTML=`<div><b>What it is</b><p>${st.w.what}</p></div><div class="ok"><b>Why people like it</b><p>${st.w.works}</p></div><div class="bad"><b>How it goes wrong</b><p>${st.w.fails}</p></div>`}
 function loadForm(st){
   curS=JSON.parse(JSON.stringify(st));
   $('#b-name').value=curS.name;$('#b-tag').textContent=curS.id.startsWith('p-')?'Preset':curS.id==='new'?'New':'Mine';
@@ -2275,21 +2352,22 @@ function loadForm(st){
   $$('[data-place]').forEach(i=>i.value=(curS.place||{})[i.dataset.place]||'');
   $('#b-skip').checked=curS.skipPoint;$('#b-press').value=curS.press;$('#b-ats').value=curS.ats||'';$('#b-add59').value=curS.add59||'';$('#b-wait').checked=!!curS.waitHits;$('#b-field').value=curS.field||'';$('#b-fieldPt').checked=curS.fieldPt;$('#b-hard').value=curS.hard||'';
   $('#b-del').hidden=!(curS.id&&(curS.id.startsWith('m-')||curS.id.startsWith('p-')));
-  $('#s-desc').textContent=(curS.desc?curS.desc+' ':'')+'Each session plays the strategy for the number of shooters you choose, or until the bankroll can’t cover the next bet.';
+  renderAbout(curS);$('#share-out').hidden=true;$('#bk-out').innerHTML=bkIdle;
+  $('#s-desc').textContent=(curS.w?'':(curS.desc?curS.desc+' ':''))+'Each session plays the strategy for the number of shooters you choose, or until the bankroll can’t cover the next bet.';
   renderList();
   if(simCache[curS.id])showResults(simCache[curS.id]);else $('#s-results').innerHTML='<h2>Results</h2><p class="note">Run the simulation to see how this strategy does over thousands of sessions.</p>';
 }
 function readForm(){
   const n=v=>Math.max(0,Math.floor(+v||0));
-  const st={id:curS.id,name:$('#b-name').value.trim()||'My strategy',desc:curS.desc||'',line:$('#b-line').value,lineAmt:Math.max(1,n($('#b-lineAmt').value)),odds:$('#b-odds').value,
+  const st={id:curS.id,name:cleanName($('#b-name').value)||'My strategy',desc:curS.desc||'',line:$('#b-line').value,lineAmt:Math.max(1,n($('#b-lineAmt').value)),odds:$('#b-odds').value,
     comes:+$('#b-comes').value,comeAmt:Math.max(1,n($('#b-comeAmt').value)),place:{},skipPoint:$('#b-skip').checked,press:$('#b-press').value,
     field:n($('#b-field').value),fieldPt:$('#b-fieldPt').checked,hard:n($('#b-hard').value),ats:$('#b-ats').value,add59:n($('#b-add59').value),waitHits:$('#b-wait').checked?1:0};
   $$('[data-place]').forEach(i=>{const v=n(i.value);if(v)st.place[i.dataset.place]=v});
   return st;
 }
 $('#builder').addEventListener('input',()=>{const st=readForm();
-  if(curS.id.startsWith('p-')&&JSON.stringify({...st,name:'',desc:''})!==JSON.stringify({...curS,name:'',desc:''})){st.id='new';st.desc='';$('#b-tag').textContent='Edited';}
-  curS=st;delete simCache[curS.id];});
+  if(curS.id.startsWith('p-')){if(stratSig(st)!==stratSig(curS)){st.id='new';st.desc='';$('#b-tag').textContent='Edited';$('#s-about').hidden=true}else{st.w=curS.w}}
+  curS=st;delete simCache[curS.id];$('#share-out').hidden=true;});
 $('#strat-list').addEventListener('click',e=>{
   const d=e.target.closest('[data-del]');
   if(d){const id=d.dataset.del;if(delArmed===id)deleteStrategy(id);else{delArmed=id;renderList();setTimeout(()=>{if(delArmed===id){delArmed=null;renderList()}},3500)}return}
@@ -2309,7 +2387,7 @@ function sd6(){for(;;){if(rbi>=RB.length){crypto.getRandomValues(RB);rbi=0}const
 
 // ---- strategy engine: one strategy's bets, stepped one roll at a time (used by the simulator and the live opponent) ----
 const E_TR={4:2,10:2,5:1.5,9:1.5,6:1.2,8:1.2},E_LY={4:.5,10:.5,5:2/3,9:2/3,6:5/6,8:5/6},E_PR={4:1.8,10:1.8,5:1.4,9:1.4,6:7/6,8:7/6};
-function botNew(st,bank,point){return{st,start:bank,B:bank,point:point||null,pass:0,po:0,dp:0,dpo:0,comeP:0,field:0,comes:{},place:{},hard:{},phit:{},wag:0,shooters:0,points:0,rolls:0,bust:false,ats:null,atsOpen:true,atsHit:{},thits:0,added:false,pressed:{}}}
+function botNew(st,bank,point){return{st,start:bank,B:bank,point:point||null,pass:0,po:0,dp:0,dpo:0,comeP:0,field:0,comes:{},place:{},hard:{},phit:{},wag:0,shooters:0,points:0,rolls:0,bust:false,ats:null,atsOpen:true,atsHit:{},thits:0,added:false,pressed:{},regressed:false}}
 function botOnTable(s){let v=s.pass+s.po+s.dp+s.dpo+s.comeP+s.field+(s.ats?s.ats.reduce((a,x)=>a+x,0):0);for(const n in s.comes)v+=s.comes[n].f+s.comes[n].o;for(const n in s.place)v+=s.place[n];for(const n in s.hard)v+=s.hard[n];return v}
 function botMinBet(st){const a=[st.line!=='none'?st.lineAmt:0,+st.comes?st.comeAmt:0,...Object.values(st.place||{}),st.field,st.hard].filter(v=>v>0);return a.length?Math.min(...a):Infinity}
 function botBet(s){
@@ -2356,6 +2434,9 @@ function botRoll(s,a,b,log){
         if(st.add59>0&&ready&&!s.added&&(nn===6||nn===8)){s.added=true;s.B+=w;const put=[];
           for(const m of [5,9]){if(!s.place[m]&&!s.comes[m]&&!(st.skipPoint&&m===s.point)&&s.B>=st.add59){s.B-=st.add59;s.place[m]=st.add59;s.phit[m]=0;put.push(m)}}
           L('w',`Place ${nn} wins $${w}${put.length?`, adds the ${put.join(' and ')} for $${st.add59}`:''}`)}
+        else if(st.press==='regress'&&ready&&!s.regressed){s.regressed=true;s.B+=w;let back=0;
+          for(const m in s.place){const u=(+m===6||+m===8)?6:5,nv=Math.max(u,Math.floor(s.place[m]/2/u)*u);if(nv<s.place[m]){back+=s.place[m]-nv;s.place[m]=nv}}
+          s.B+=back;L('w',`Place ${nn} wins $${w}${back?`, regresses and pulls $${back} back`:''}`)}
         else if(st.press==='fullonce'){if(ready&&!s.pressed[n]&&s.B+w>=v){s.pressed[n]=1;s.B+=w-v;s.place[n]=v*2;L('w',`Place ${nn} wins $${w}, full press to $${v*2}`)}else{s.B+=w;L('w',`Place ${nn} wins $${w}`)}}
         else{const doPress=ready&&(st.press==='unit'||(st.press==='half'&&s.phit[n]%2===0));
         if(doPress&&v+unit<=unit*5){s.B+=w-unit;s.place[n]=v+unit;L('w',`Place ${nn} wins $${w}, presses to $${v+unit}`)}else{s.B+=w;L('w',`Place ${nn} wins $${w}`)}}}
@@ -2375,7 +2456,7 @@ function botRoll(s,a,b,log){
   }else if(t===7){
     if(s.pass){s.wag+=s.pass+s.po;L('l',`Pass line${s.po?' + odds':''} loses $${s.pass+s.po}`);s.pass=0;s.po=0}
     if(s.dp){s.wag+=s.dp;s.B+=s.dp;let w=s.dp;if(s.dpo){s.wag+=s.dpo;const g=Math.floor(s.dpo*E_LY[s.point]);s.B+=s.dpo+g;w+=g;s.dpo=0}L('w',`Don't pass${w>s.dp?' + odds':''} wins $${w}`)}
-    s.point=null;s.place={};s.hard={};s.phit={};s.thits=0;s.added=false;s.pressed={};s.shooters++;
+    s.point=null;s.place={};s.hard={};s.phit={};s.thits=0;s.added=false;s.pressed={};s.regressed=false;s.shooters++;
   }
 }
 function botBetsText(s){const p=[];
@@ -2512,7 +2593,95 @@ $('#rp-modal').addEventListener('click',e=>{if(e.target.id==='rp-modal'){$('#rp-
 $('#rp-range').addEventListener('change',()=>{rpOpen=null;renderReplay()});$('#rp-bank').addEventListener('input',renderReplay);
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#rp-modal').hidden=true});
 $('#s-vs').addEventListener('click',()=>{const st=readForm();if(!st.id)st.id='new';startOpp(st);$('#tab-table').click();window.scrollTo({top:0,behavior:'smooth'})});
+const bkIdle='<p class="note">Tests the strategy above at a range of bankrolls over thousands of simulated sessions, and finds the smallest one that lasts the whole time.</p>';
 loadForm(allStrats()[0]||NEW_ST());
+/* ---- bankroll calculator: how much to bring for a strategy and a length of play ---- */
+const NICE=[50,75,100,125,150,200,250,300,400,500,600,750,800,1000,1200,1500,2000,2500,3000,4000,5000,6000,7500,10000,12500,15000,20000,25000,30000,40000,50000,75000,100000];
+// one session of a fixed number of rolls; tracks the low point and whether the bankroll ever doubled
+function bkSession(st,bank,rolls){
+  const s=botNew(st,bank,null);let low=bank,dbl=false;
+  while(s.rolls<rolls){if(!botBet(s))break;botRoll(s,sd6(),sd6());const eq=s.B+botOnTable(s);if(eq<low)low=eq;if(eq>=bank*2)dbl=true}
+  const end=s.B+botOnTable(s);return{ok:!s.bust&&s.rolls>=rolls,end,dip:bank-low,dbl}}
+const q=(a,p)=>a[Math.min(a.length-1,Math.max(0,Math.floor(p*a.length)))];
+function bkLadder(st,rolls){
+  // a first pass with deep pockets shows how far this strategy usually dips, which sets the bankrolls worth testing
+  const dips=[];for(let i=0;i<700;i++)dips.push(bkSession(st,1e9,rolls).dip);dips.sort((a,b)=>a-b);
+  const minBet=botMinBet(st);if(!isFinite(minBet))return null;
+  const lo=Math.max(minBet*4,q(dips,.4)*.9),hi=Math.max(lo*1.6,q(dips,.985)*1.25);
+  let L=NICE.filter(v=>v>=lo&&v<=hi);
+  if(L.length<4){const a=NICE.findIndex(v=>v>=lo);L=NICE.slice(Math.max(0,a-1),Math.max(0,a-1)+5)}
+  while(L.length>7){L=L.filter((_,i)=>i%2===0||i===L.length-1)}
+  const mine=Math.round(+$('#s-bank').value||0);if(mine>=minBet&&!L.includes(mine)&&mine>=L[0]*.5&&mine<=L[L.length-1]*2)L.push(mine);
+  return L.sort((a,b)=>a-b);
+}
+let bkRun=0;
+$('#bk-go').addEventListener('click',()=>{
+  const st=readForm(),hours=+$('#bk-hours').value,pace=+$('#bk-pace').value,rolls=hours*pace,N=1500,run=++bkRun;
+  if(!isFinite(botMinBet(st))){$('#bk-out').innerHTML='<p class="note">This strategy doesn’t make any bets yet. Add a bet above first.</p>';return}
+  const btn=$('#bk-go');btn.disabled=true;btn.textContent='Working…';$('#bk-out').innerHTML='<p class="note">Finding the range to test…</p>';
+  setTimeout(()=>{
+    const L=bkLadder(st,rolls),rows=[];let k=0,refine=0;
+    const step=()=>{if(run!==bkRun)return;
+      if(k>=L.length){
+        // close a big gap just under the recommendation with an in-between bankroll (up to two times)
+        rows.sort((x,y)=>x.bank-y.bank);const ri=rows.findIndex(r=>r.ok>=.9);
+        if(ri>0&&refine<2&&rows[ri].ok-rows[ri-1].ok>.08){const mid=NICE.filter(v=>v>rows[ri-1].bank&&v<rows[ri].bank);if(mid.length){refine++;L.push(mid[Math.floor(mid.length/2)])}}
+        if(k>=L.length){rows.sort((x,y)=>x.bank-y.bank);btn.disabled=false;btn.textContent='Find my bankroll';bkShow(st,hours,pace,rolls,rows,N);return}}
+      const bank=L[k++];$('#bk-out').innerHTML=`<p class="note">Testing $${bank.toLocaleString()} (${k} of ${L.length})…</p>`;
+      setTimeout(()=>{const ends=[],dips=[];let ok=0,dbl=0;
+        for(let i=0;i<N;i++){const r=bkSession(st,bank,rolls);if(r.ok)ok++;if(r.dbl)dbl++;ends.push(r.end-bank);dips.push(Math.min(bank,r.dip))}
+        ends.sort((a,b)=>a-b);dips.sort((a,b)=>a-b);
+        rows.push({bank,ok:ok/N,dbl:dbl/N,avg:ends.reduce((a,v)=>a+v,0)/N,med:q(ends,.5),dip:q(dips,.5),bad:q(dips,.9)});step()},16)};
+    step()},30);
+});
+function bkShow(st,hours,pace,rolls,rows,N){
+  const f=v=>(v>0?'+':v<0?'−':'')+'$'+Math.abs(Math.round(v)).toLocaleString(),d=v=>'$'+Math.round(v).toLocaleString(),pct=v=>Math.round(v*100)+'%';
+  const r90=rows.find(r=>r.ok>=.9),r95=rows.find(r=>r.ok>=.95),mine=Math.round(+$('#s-bank').value||0),last=rows[rows.length-1];
+  const time=`${hours} hour${hours>1?'s':''}`;
+  let head;
+  if(r90)head=`<div class="bk-rec"><span class="k">Bring about</span><b>${d(r90.bank)}</b><p>With ${d(r90.bank)} you’d make it through all ${time} (about ${rolls} rolls) in ${pct(r90.ok)} of sessions.${r95&&r95!==r90?` For more peace of mind, ${d(r95.bank)} lasts ${pct(r95.ok)} of the time.`:''}</p></div>`;
+  else head=`<div class="bk-rec warn"><span class="k">This one runs hot</span><b>${d(last.bank)}+</b><p>Even ${d(last.bank)} only lasted the full ${time} in ${pct(last.ok)} of sessions. Bring more, play shorter, or try smaller bets.</p></div>`;
+  const tr=rows.map(r=>`<tr class="${r===r90?'pick':''}${r.bank===mine?' mine':''}"><td>${d(r.bank)}${r.bank===mine?' <small>yours</small>':''}${r===r90?' <small class="rec">pick</small>':''}</td>
+    <td><span class="bk-meter" style="--p:${(r.ok*100).toFixed(1)}%"></span>${pct(r.ok)}</td><td class="num">${pct(r.dbl)}</td><td class="num ${r.med<0?'neg':'pos'}">${f(r.med)}</td><td class="num">${d(r.dip)}</td></tr>`).join('');
+  $('#bk-out').innerHTML=`${head}
+  <div class="bk-scroll"><table class="cmp bk-tbl"><thead><tr><th>Bankroll</th><th>Lasts the full ${time}</th><th class="num">Doubles up</th><th class="num">Typical result</th><th class="num">Typical low point</th></tr></thead><tbody>${tr}</tbody></table></div>
+  <p class="note">“Doubles up” means your chips reached twice your bankroll at some point. “Typical low point” is how far below your starting bankroll a typical session dipped. On a bad day (1 in 10) ${r90?`with ${d(r90.bank)} it dips about ${d(r90.bad)}`:'it dips further'}. Each bankroll was tested over ${N.toLocaleString()} simulated sessions, so numbers move a point or two between runs. A bigger bankroll buys time at the table, not an edge: this strategy still loses ${rows.length&&rows[rows.length-1].avg<0?'about '+d(-rows[rows.length-1].avg)+' per session on average':'money over time'}.</p>
+  ${r90?`<button type="button" class="ghost-btn bk-use" id="bk-use" data-v="${r90.bank}">Use ${d(r90.bank)} in the simulator</button>`:''}`;
+}
+$('#bk-out').addEventListener('click',e=>{const b=e.target.closest('#bk-use');if(!b)return;$('#s-bank').value=b.dataset.v;$('#s-bank').scrollIntoView({behavior:'smooth',block:'center'});$('#s-bank').focus({preventScroll:true})});
+window.__bk={bkSession,bkLadder};
+
+/* ---- share a strategy as a link ---- */
+const SITE='https://hilocraps.r-trappdls.workers.dev/';
+const shareBase=()=>(/^https?:$/.test(location.protocol)&&!/claude|anthropic|usercontent/i.test(location.hostname))?location.origin+location.pathname:SITE;
+const b64e=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=t=>decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
+function encodeStrat(st){const pl={};[4,5,6,8,9,10].forEach(n=>{const v=+((st.place||{})[n]||0);if(v)pl[n]=v});
+  return b64e(JSON.stringify({v:1,n:st.name,l:st.line,a:st.lineAmt,o:st.odds,c:+st.comes,ca:st.comeAmt,p:pl,k:st.skipPoint?1:0,r:st.press,f:st.field||0,fp:st.fieldPt?1:0,h:st.hard||0,b:st.ats||'',x:st.add59||0,w:st.waitHits?1:0}))}
+function decodeStrat(code){try{const o=JSON.parse(b64d(code));const pick1=(v,ok,def)=>ok.includes(v)?v:def,amt=(v,lo)=>Math.min(100000,Math.max(lo,Math.floor(+v||0)));
+  const pl={};[4,5,6,8,9,10].forEach(n=>{const v=amt((o.p||{})[n],0);if(v)pl[n]=v});
+  return{id:'new',name:cleanName(o.n)||'Shared strategy',desc:'',line:pick1(o.l,['pass','dp','none'],'pass'),lineAmt:amt(o.a,1),odds:pick1(String(o.o),['0','1','2','3','max'],'0'),comes:+pick1(+o.c,[0,1,2,3],0),comeAmt:amt(o.ca,1),place:pl,
+    skipPoint:!!o.k,press:pick1(o.r,['none','unit','half','fullonce','regress'],'none'),field:amt(o.f,0),fieldPt:!!o.fp,hard:amt(o.h,0),ats:pick1(o.b,['','1-1-1','2-1-2','5-2-5'],''),add59:amt(o.x,0),waitHits:o.w?1:0}}catch(e){return null}}
+$('#b-share').addEventListener('click',async()=>{const st=readForm(),url=shareBase()+'#s='+encodeStrat(st),out=$('#share-out'),msg=$('#share-msg');
+  out.hidden=false;$('#share-url').value=url;msg.textContent='';
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:`${st.name} · HiLo Craps`,text:`Try my craps strategy, ${st.name}, on HiLo Craps`,url});msg.textContent='Shared.';return}catch(e){}}
+  try{await navigator.clipboard.writeText(url);msg.textContent='Link copied. Anyone who opens it gets this strategy loaded, ready to simulate or save.'}catch(e){$('#share-url').select();msg.textContent='Copy the link above to share it.'}});
+$('#share-copy').addEventListener('click',async()=>{const u=$('#share-url');try{await navigator.clipboard.writeText(u.value);$('#share-msg').textContent='Link copied.'}catch(e){u.select();try{document.execCommand('copy');$('#share-msg').textContent='Link copied.'}catch(_){}}});
+function openSharedFromHash(){const m=/^#s=([A-Za-z0-9_-]+)/.exec(location.hash||'');if(!m)return;const st=decodeStrat(m[1]);
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(!st)return;$('#tab-strats').click();loadForm(st);$('#b-tag').textContent='Shared';
+  const box=$('#share-in');box.hidden=false;box.innerHTML=`<b>Someone shared “${st.name}” with you.</b> It’s loaded below. Run it, find its bankroll, or tap <em>Save as my strategy</em> to keep it. <button type="button" class="share-x" aria-label="Dismiss">✕</button>`;
+  box.querySelector('.share-x').addEventListener('click',()=>{box.hidden=true});scrollTo({top:0})}
+openSharedFromHash();addEventListener('hashchange',openSharedFromHash);
+window.__share={encodeStrat,decodeStrat};
+
+/* ---- Learn to play: the preset strategies, explained ---- */
+$('#learn-strat-list').innerHTML=PRESETS.map(st=>`<div class="lstrat"><h4>${st.name}</h4><p class="lstrat-sum">${describe(st)}</p>
+  <p>${st.w.what}</p><p class="ok"><b>Why people like it:</b> ${st.w.works}</p><p class="bad"><b>How it goes wrong:</b> ${st.w.fails}</p>
+  <button type="button" class="ghost-btn" data-try="${st.id}">Open in the simulator</button></div>`).join('');
+$('#learn-strat-list').addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;const st=PRESETS.find(p=>p.id===b.dataset.try);
+  if(HIDDEN.includes(st.id)){HIDDEN=HIDDEN.filter(x=>x!==st.id);store.set('pr-hidden',HIDDEN)}
+  $('#tab-strats').click();loadForm(st);scrollTo({top:0})});
 /* ---- Learn to play: bet reference, edge chart and dice odds built from the same data the table uses ---- */
 (function(){
   const G=[
