@@ -1774,7 +1774,7 @@ function renderMute(){const b=$('#mute'),on=!SFX.muted;b.setAttribute('aria-pres
 $('#mute').addEventListener('click',()=>{SFX.setMuted(!SFX.muted);renderMute();if(!SFX.muted)SFX.chip()});renderMute();
 $$('[data-min]').forEach(x=>x.addEventListener('click',()=>{TMIN=+x.dataset.min;store.set('pr-min',TMIN);T.take=false;
   const low=Object.entries(T.bets).filter(([k,v])=>{const m=k.match(/^p(\d+)$/);return m?v<placeMin(+m[1]):/^(pass|dp|come|dc|field|big6|big8|[bl]\d+)$/.test(k)&&v<TMIN}).length;
-  say(`Now playing a $${TMIN} table. Line, come, field and place bets start at $${TMIN}${TMIN===5?` ($${placeMin(6)} on the 6 and 8, or $5 and up a dollar at a time with the $1 chip)`:TMIN%6?` ($${placeMin(6)} on the 6 and 8)`:''}.${low?' Bets already down below the new minimum can stay until they resolve.':''}`);render();save()}));
+  say(`Now playing a $${TMIN} table. Line, come, field and place bets start at $${TMIN}${TMIN%6?` ($${placeMin(6)} on the 6 and 8)`:''}. The $1 chip adds a dollar at a time to any bet.${''}${low?' Bets already down below the new minimum can stay until they resolve.':''}`);render();save()}));
 $$('[data-work]').forEach(x=>x.addEventListener('click',()=>{const w=x.dataset.work;T.work[w]=!T.work[w];say(`${x.textContent.replace('&amp;','&')} ${T.work[w]?'will work':'will be off'} on the come-out roll.`);render();save()}));
 
 function takeDown(k){
@@ -1847,11 +1847,11 @@ function onHit(b,amtOverride){
   // place bets go down in table units, like a dealer would make them: $6 units on the 6/8, $5 units elsewhere
   let unitNote='';
   const pm=k.match(/^p(\d+)$/);
-  const dollarUp=TMIN===5&&amt===1; // $1 chip on a $5 table: any whole dollar from $5 up
+  const dollarUp=amt===1; // the $1 chip adds exactly $1 to any bet, at any table minimum
   if(pm&&!dollarUp){const n=+pm[1],u=(n===6||n===8)?6:5,units=Math.max(1,Math.ceil(amt/u));
     if(units*u!==amt)unitNote=` (your $${amt} chip made ${units} $${u} unit${units>1?'s':''})`;amt=units*u}
   // table minimum: line bets, come bets, the field, place/buy/lay and Big 6/8 must reach it (props and odds don't)
-  if(pm){const pmn=dollarUp?5:placeMin(+pm[1]),have=T.bets[k]||0;if(have+amt<pmn){amt=pmn-have;unitNote=` (the minimum on the ${pm[1]} at a $${TMIN} table is $${pmn})`}}
+  if(pm){const pmn=dollarUp?TMIN:placeMin(+pm[1]),have=T.bets[k]||0;if(have+amt<pmn){amt=pmn-have;unitNote=` (the minimum on the ${pm[1]} at a $${TMIN} table is $${pmn})`}}
   else if(/^(pass|dp|come|dc|field|big6|big8|[bl]\d+)$/.test(k)){const have=T.bets[k]||0;if(have+amt<TMIN){amt=TMIN-have;unitNote=` (table minimum is $${TMIN})`}}
   if(k==='horn')amt=Math.max(4,Math.floor(amt/4)*4);
   if(k==='world')amt=Math.max(5,Math.floor(amt/5)*5);
