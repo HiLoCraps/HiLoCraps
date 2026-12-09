@@ -1546,6 +1546,16 @@ function save(){store.set('pr-table2',{bank:T.bank,point:T.point,bets:T.bets,his
 const onTable=()=>Object.values(T.bets).reduce((a,b)=>a+(b||0),0);
 const maxOdds=()=>T.point?(T.bets.pass||0)*({4:3,10:3,5:4,9:4,6:5,8:5}[T.point]):0;
 const chipCls=a=>a>=500?'c500':a>=100?'c100':a>=25?'c25':a>=5?'c5':'c1';
+// a bet drawn as a real stack: the amount broken into chips, big ones on the bottom, so $35 is a green $25 with red $5s on top
+const CHIP_EDGE={500:'#6a3d9a',100:'#2a2a2d',25:'#1d7a48',5:'#c0392b',1:'#e8e4d8'};
+function chipStack(a){const ch=[];let r=Math.floor(a);for(const d of [500,100,25,5,1])while(r>=d&&ch.length<80){ch.push(d);r-=d}
+  if(!ch.length)return{cls:chipCls(a),sh:''};
+  const top=ch[ch.length-1],runs=[];ch.slice(0,-1).reverse().forEach(d=>{const l=runs[runs.length-1];if(l&&l.d===d)l.n++;else runs.push({d,n:1})});
+  let lay=[];runs.forEach(x=>{for(let i=0;i<Math.min(x.n,2);i++)lay.push(x.d)});
+  if(lay.length>5)lay=lay.slice(0,4).concat(lay[lay.length-1]);
+  if(!lay.length)return{cls:'c'+top,sh:''};
+  const sh=lay.map((d,i)=>{const y=(i+1)*6;return `0 ${y-5}px 0 0 rgba(0,0,0,.55),0 ${y}px 0 0 ${CHIP_EDGE[d]}`}).join(',')+`,0 ${lay.length*6+1.5}px 0 0 rgba(0,0,0,.55),0 ${lay.length*6+4}px 6px rgba(0,0,0,.45)`;
+  return{cls:'c'+top,sh}}
 
 function render(){
   $('#t-bank').textContent=money(T.bank);$('#t-bank2').textContent=money(T.bank);$('#t-rolls').textContent=T.rolls||0;$('#t-table').textContent=money(onTable());
@@ -1711,7 +1721,8 @@ function renderChips(){
     if(!a||/^(co|do)\d+$/.test(k))continue;const an=anchor(k);if(!an||!an.xy)continue;
     const cm=k.match(/^([cd])(\d+)$/),ok=cm?(cm[1]==='c'?'co':'do')+cm[2]:'';
     if(cm){const o=T.bets[ok];an.tag=[(cm[1]==='c'?'C':'DC')+(o?` +$${o} odds`:''),an.tag[1],an.tag[2]]}
-    h+=`<div class="bchip ${chipCls(a)}${cm?' clk':''}" data-key="${k}" data-len="${String(a>=1000?(a/1000).toFixed(1)+'k':a).length}"${cm?` data-bet="${ok}" title="Tap to add odds, drag off to take down"`:` title="Tap to press, drag to another bet to move it, or off the table to take down"`} style="left:${an.xy[0]}px;top:${an.xy[1]}px">${a>=1000?(a/1000).toFixed(1)+'k':a}</div>`;
+    const stk=chipStack(a);
+    h+=`<div class="bchip ${stk.cls}${cm?' clk':''}" data-key="${k}" data-len="${String(a>=1000?(a/1000).toFixed(1)+'k':a).length}"${cm?` data-bet="${ok}" title="Tap to add odds, drag off to take down"`:` title="Tap to press, drag to another bet to move it, or off the table to take down"`} style="left:${an.xy[0]}px;top:${an.xy[1]}px${stk.sh?`;box-shadow:${stk.sh}`:''}">${a>=1000?(a/1000).toFixed(1)+'k':a}</div>`;
     if(an.tag)h+=`<div class="btag" style="left:${an.tag[1]}px;top:${an.tag[2]}px">${an.tag[0]}</div>`;
   }
   const hops=HOPS.filter(([k])=>T.bets[k]);
