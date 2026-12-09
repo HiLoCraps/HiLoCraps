@@ -1554,7 +1554,7 @@ function chipStack(a){const ch=[];let r=Math.floor(a);for(const d of [500,100,25
   let lay=[];runs.forEach(x=>{for(let i=0;i<Math.min(x.n,2);i++)lay.push(x.d)});
   if(lay.length>5)lay=lay.slice(0,4).concat(lay[lay.length-1]);
   if(!lay.length)return{cls:'c'+top,sh:''};
-  const sh=lay.map((d,i)=>{const y=(i+1)*8;return `0 ${y-6}px 0 0 rgba(0,0,0,.7),0 ${y}px 0 0 ${CHIP_EDGE[d]}`}).join(',')+`,0 ${lay.length*8+2}px 0 0 rgba(0,0,0,.7),0 ${lay.length*8+5}px 6px rgba(0,0,0,.45)`;
+  const sh=lay.map((d,i)=>{const y=(i+1)*5;return `0 ${y-4}px 0 0 rgba(0,0,0,.32),0 ${y}px 0 0 ${CHIP_EDGE[d]}`}).join(',')+`,0 ${lay.length*5+1}px 0 0 rgba(0,0,0,.25),0 ${lay.length*5+3}px 6px rgba(0,0,0,.35)`;
   return{cls:'c'+top,sh}}
 
 function render(){
